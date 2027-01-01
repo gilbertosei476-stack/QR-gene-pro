@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#090b1e"><link rel="icon" href="icon-192.png"><style id="pageStyle"></style><title>QRGen Pro: QR code and barcode generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eef1f8;--card:#fff;--ink:#131a3a;--mut:#56608a;--line:#ccd3e8;--blue:#2d46d6;--sun:#ffc933}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1430;--card:#1a2145;--ink:#eef0ff;--mut:#aab1da;--line:#333d70;--blue:#8c9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+h1,h2,.logo{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1}h1{font-size:clamp(2rem,8vw,3.4rem);margin:.4em 0 .2em}
+header,main,footer{max-width:960px;margin:auto;padding:12px 16px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-top:8px}nav a{white-space:nowrap}
+a{color:var(--blue)}nav a,button,.btn{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:9px 14px;font:inherit;text-decoration:none;cursor:pointer}
+button.main,.btn.main,nav a[aria-current]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:1.4rem;font-weight:800}
+.grid{display:grid;gap:16px}@media(min-width:720px){.grid{grid-template-columns:1fr 1fr;align-items:start}.stage{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+label{display:block;margin:10px 0 0;color:var(--mut);font-size:.9rem}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=color]{height:44px;padding:3px}input[type=checkbox]{width:auto;margin-right:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stage{border-top:8px solid var(--sun)}
+.label{display:grid;place-items:center;min-height:240px;padding:18px;border:2px dashed var(--line);border-radius:6px}
+.label svg{width:100%;max-width:300px;max-height:320px}
+.msg{min-height:1.5em;font-weight:600}
+video{width:100%;border-radius:10px}section[hidden],[hidden]{display:none!important}
+summary{cursor:pointer;padding:8px 0;font-weight:600}
+
+:root{--bg:#f4f2ff;--blue:#6d3df5;--sun:#ff6f61}:root[data-theme=dark]{--bg:#090b1e;--card:#141735;--blue:#a78bfa;--line:#30356b}
+h1{background:linear-gradient(90deg,var(--blue),#0ea5c6,#ff6f61);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stage{border-top-color:#22d3ee}.card{box-shadow:0 8px 24px #6d3df51f}
+.job{display:grid;grid-template-columns:72px 1fr;gap:6px;border-top:1px solid var(--line);padding:8px 0}.job svg{width:72px;max-height:72px;background:#fff}
+#sheet{background:#fff;color:#000;overflow:auto}.page{display:grid;gap:2mm}.page>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:hidden;break-inside:avoid}.page svg{width:100%;min-height:0;flex:1}.page+.page{break-before:page}
+@media print{body.printing{background:#fff}body.printing #factory{border:0;box-shadow:none;padding:0}body.printing #factory>:not(#sheet){display:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><span class="logo">▦ QRGen Pro</span><span id="net" role="status"></span><button id="update" hidden>Update app</button><button id="theme">Change theme</button></div>
+<nav aria-label="Main"><a href="#home">Home</a><a href="#qr">QR generator</a><a href="#barcode">Barcode generator</a><a href="#scan">Scan</a><a href="#designs">My Codes</a><a href="#factory">Business batch</a><a href="#guide">User guide</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav>
+</header>
+<main>
+<section id="home">
+<h1>Create. Customize. Connect.</h1>
+<p>Codes are made on your device, free, with no account and no ads.</p>
+<div class="row"><a class="btn main" href="#qr">Create QR code</a><a class="btn" href="#barcode">Generate barcode</a><a class="btn" href="#guide">Read the user guide</a></div>
+</section>
+
+<section id="make" class="grid" hidden>
+<div class="card">
+<h2 id="makeTitle"></h2>
+<label for="type">Type</label><select id="type"></select>
+<div id="fields"></div>
+<details><summary>Appearance</summary>
+<div class="two">
+<label>Code colour<input type="color" id="fg" value="#131a3a"></label>
+<label>Background<input type="color" id="bg" value="#ffffff"></label>
+</div>
+<label><input type="checkbox" id="clear">Transparent background</label>
+<div id="qrOpts">
+<label><input type="checkbox" id="grad">Gradient to second colour</label><input type="color" id="fg2" value="#2d46d6" aria-label="Second colour">
+<label>Module style<select id="dot"><option value="sq">Square</option><option value="round">Rounded</option><option value="dot">Dots</option></select></label>
+<label>Error correction<select id="ec"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>
+<label>Quiet zone (modules)<input type="range" id="quiet" min="0" max="8" value="4"></label>
+<label>Centre logo (forces error correction H)<input type="file" id="logo" accept="image/*"></label>
+</div>
+<div id="barOpts">
+<label>Bar height<input type="range" id="height" min="5" max="40" value="15"></label>
+<label>Bar width<input type="range" id="scale" min="1" max="5" value="3"></label>
+<label>Margin<input type="range" id="pad" min="0" max="20" value="10"></label>
+<label><input type="checkbox" id="text" checked>Show readable text</label>
+</div>
+<label>PNG width in pixels<select id="size"><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></label>
+</details>
+<div class="row"><button id="reset">Reset</button></div>
+</div>
+<div class="card stage">
+<div class="label" id="preview" aria-live="polite"></div>
+<p class="msg" id="msg" role="status"></p><details><summary>SmartCheck</summary><ul id="smart"></ul></details>
+<div class="row"><button class="main" id="png">Download PNG</button><button id="svg">Download SVG</button><button id="share">Share</button><button id="copy">Copy content</button><button id="print">Print</button><button id="save">Save design</button></div>
+</div>
+</section>
+
+<section id="factory" class="card" hidden><h2>Business batch</h2><p>CSV columns: value, name (optional). Up to 200 rows, processed on your device. QR codes use your QR appearance settings.</p>
+<label>Code type<select id="btype"></select></label><label>CSV file<input type="file" id="csv" accept=".csv"></label>
+<div class="row"><button id="sample">Sample CSV</button><button id="cancel">Cancel</button><button class="main" id="zip">Download ZIP</button><button id="report">Export status CSV</button></div><p class="msg" id="bmsg" role="status"></p><div id="jobs"></div>
+<h2>Label sheet</h2><div class="two"><label>Paper<select id="paper"><option>A4</option><option>Letter</option></select></label><label>Margin (mm)<input type="number" id="margin" value="10"></label><label>Columns<input type="number" id="cols" value="3"></label><label>Rows<input type="number" id="rows" value="4"></label></div>
+<div class="row"><button id="layout">Preview sheet</button><button id="printSheet">Print sheet</button></div><div id="sheet"></div></section>
+<section id="scan" class="card" hidden>
+<h2>Scan a code</h2>
+<div class="row"><button class="main" id="cam">Start camera</button><button id="stop">Stop camera</button></div>
+<label>Or choose an image<input type="file" id="img" accept="image/*"></label>
+<video id="video" playsinline muted hidden></video>
+<p class="msg" id="scanMsg" role="status"></p>
+<textarea id="result" rows="4" readonly aria-label="Scan result"></textarea>
+<p>Check where a link goes before you open it.</p>
+</section>
+
+<section id="designs" class="card" hidden><h2>My Codes</h2><input id="find" placeholder="Search by name or type" aria-label="Search codes"><p>Stored only in this browser.</p><div id="list"></div><div class="row"><button id="wipe">Delete all codes</button><button id="export">Export backup</button><label>Import backup<input type="file" id="import" accept=".json"></label></div></section>
+
+<section id="guide" class="card" hidden><h2>User guide</h2>
+<details><summary>Bulk labels from a CSV</summary><p>Open Business batch, choose a code type, then a CSV. Fix invalid rows, then download the ZIP or preview and print labels.</p></details><details><summary>Install on Android and use offline</summary><p>Open the site in Chrome, tap the menu, then Install app or Add to Home screen. Open it once online before using it offline.</p></details><details><summary>Create a QR code</summary><ol><li>Open QR generator and choose a type.</li><li>Fill in the fields.</li><li>Change the appearance if you like.</li><li>Test the preview with another phone.</li><li>Download, print or share.</li></ol></details>
+<details><summary>Create a barcode</summary><ol><li>Open Barcode generator and choose a format.</li><li>Enter the value and fix any error shown.</li><li>Adjust the size, test it, then download.</li></ol></details>
+<details><summary>Fix an invalid barcode</summary><p>EAN-13 takes 12 or 13 digits, EAN-8 takes 7 or 8, UPC-A 11 or 12. If you type the last (check) digit it must be correct. Code 39 accepts capital letters, digits, space and - . $ / + %.</p></details>
+<details><summary>Make codes scan reliably</summary><p>Use a dark code on a light background, keep the quiet zone, keep logos small and test every printed code.</p></details>
+<details><summary>Camera will not start</summary><p>Open the site over HTTPS, allow camera access in your browser’s site settings, or upload an image instead.</p></details>
+<details><summary>Protect private information</summary><p>Anyone who scans a code can read it. Do not share Wi-Fi or contact codes publicly, and do not save them on a shared phone.</p></details>
+</section>
+
+<section id="privacy" class="card" hidden><h2>Privacy policy</h2><p>Effective 1 January 2027.</p>
+<p>QRGen Pro has no accounts, analytics, advertising or cookies of its own. What you type, upload or scan is processed in your browser and is not sent to us.</p>
+<p>Your theme choice, and designs you choose to save (which can include Wi-Fi passwords or contact details), stay in this browser until you delete them in My designs or clear your browser data.</p>
+<p>The camera is used only after you press Start camera and stops when you leave the Scan page. Images are not uploaded.</p>
+<p>The site loads code libraries from cdnjs and jsDelivr and a font from Google Fonts. Those services and the website host receive technical data such as your IP address and browser details, and may log it under their own policies.</p>
+<p>The app files are cached on your device for offline use. Codes made here are static: the content is inside the code and there is no scan tracking.</p>
+</section>
+
+<section id="terms" class="card" hidden><h2>Terms of service</h2><p>Effective 1 January 2027.</p>
+<p>Use QRGen Pro lawfully. Do not create codes for fraud, phishing, malware or content you have no right to use. You are responsible for your codes and for testing them before use.</p>
+<p>A barcode made here is not a registered or unique product number. Retail sale may require registration with GS1.</p>
+<p>The service is provided as is and may change or be unavailable. Nothing here limits rights that the law does not allow to be limited.</p>
+</section>
+</main>
+<footer>QRGen Pro. Free to use. <a href="#privacy">Privacy</a> <a href="#terms">Terms</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const esc=s=>s.replace(/([\\;,:"])/g,'\\$1').replace(/\n/g,'\\n');
+const stamp=s=>s.replace(/[-:]/g,'')+'00';
+const digits=s=>s.replace(/[^\d+]/g,'');
+const url=s=>{if(!/^https?:\/\//i.test(s))s='https://'+s;const u=new URL(s);if(!u.hostname.includes('.'))throw Error('Enter a full web address, such as example.com');return u.href};
+const need=(ok,m)=>{if(!ok)throw Error(m)};
+const phone=s=>{need(/^\+?[\d\s()-]{5,}$/.test(s),'Enter a valid phone number');return digits(s)};
+const mail=s=>{need(/^\S+@\S+\.\S+$/.test(s),'Enter a valid email address');return s};
+// [name, fields, builder]; a field ending in ? is optional
+const QR={
+url:['Website URL',['Web address'],a=>url(a)],
+text:['Plain text',['Text'],a=>a],
+email:['Email',['Email address','Subject?','Message?'],(a,s,b)=>`mailto:${mail(a)}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`],
+phone:['Phone number',['Phone number'],a=>'tel:'+phone(a)],
+sms:['SMS',['Phone number','Message?'],(a,m)=>`SMSTO:${phone(a)}:${m}`],
+wifi:['Wi-Fi',['Network name','Password (blank if open)?'],(n,p)=>`WIFI:T:${p?'WPA':'nopass'};S:${esc(n)};P:${esc(p)};;`],
+vcard:['Contact card',['Full name','Phone?','Email?','Organisation?'],(n,p,e,o)=>`BEGIN:VCARD\nVERSION:3.0\nN:${esc(n)}\nFN:${esc(n)}\nTEL:${p}\nEMAIL:${e}\nORG:${esc(o)}\nEND:VCARD`],
+whatsapp:['WhatsApp chat',['Number with country code','Message?'],(a,m)=>`https://wa.me/${phone(a).replace('+','')}?text=${encodeURIComponent(m)}`],
+geo:['Location',['Latitude','Longitude'],(a,b)=>{need(a.trim()&&b.trim()&&Math.abs(a)<=90&&Math.abs(b)<=180,'Latitude is -90 to 90, longitude -180 to 180');return`geo:${+a},${+b}`}],
+event:['Calendar event',['Title','Start','End','Place?'],(t,s,e,p)=>{need(e>s,'The end must be after the start');return`BEGIN:VEVENT\nSUMMARY:${esc(t)}\nDTSTART:${stamp(s)}\nDTEND:${stamp(e)}\nLOCATION:${esc(p)}\nEND:VEVENT`}],
+social:['Social profile',['Profile link'],a=>url(a)],
+app:['App download',['Store link'],a=>url(a)],
+pay:['Payment link',['Payment page link'],a=>url(a)],
+custom:['Custom data',['Data'],a=>a]};
+const BAR={code128:'Code 128',code39:'Code 39',ean13:'EAN-13',ean8:'EAN-8',upca:'UPC-A',upce:'UPC-E',interleaved2of5:'ITF',rationalizedCodabar:'Codabar (start and end A–D)',pdf417:'PDF417',datamatrix:'Data Matrix',azteccode:'Aztec'};
+let mode='qr',svg='',content='',logo='',editing=null,stream=null;
+const vals=()=>[...$('fields').querySelectorAll('[data-f]')].map(e=>e.value);
+
+function setType(saved){
+const t=$('type').value,f=mode=='qr'?QR[t][1]:['Value'];
+$('fields').innerHTML=f.map(n=>{const l=n.replace('?','');const k=/^(Start|End)$/.test(l)?'datetime-local':/Password/.test(l)?'password':'text';const tag=/^(Text|Message|Data)$/.test(l)?'textarea':'input';return`<label>${l}${n.endsWith('?')?' (optional)':''}<${tag} data-f type="${k}"></${tag}></label>`}).join('');
+if(saved)$('fields').querySelectorAll('[data-f]').forEach((e,i)=>e.value=saved[i]);
+draw()}
+
+function qrSvg(data){
+qrcode.stringToBytes=s=>Array.from(new TextEncoder().encode(s));
+const q=qrcode(0,logo?'H':$('ec').value);q.addData(data);q.make();
+const n=q.getModuleCount(),m=+$('quiet').value,s=n+m*2,st=$('dot').value;let p='';
+for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c)){
+const x=c+m,y=r+m,eye=(r<7&&(c<7||c>=n-7))||(r>=n-7&&c<7);
+p+=eye||st=='sq'?`<path d="M${x} ${y}h1v1h-1z"/>`:st=='dot'?`<circle cx="${x+.5}" cy="${y+.5}" r=".44"/>`:`<rect x="${x}" y="${y}" width="1" height="1" rx=".35"/>`}
+const a=$('fg').value,b=$('grad').checked?$('fg2').value:a,w=n*.22,o=(s-w)/2;
+return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${s}" y2="${s}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>${$('clear').checked?'':`<rect width="${s}" height="${s}" fill="${$('bg').value}"/>`}<g fill="url(#g)">${p}</g>${logo?`<rect x="${o-.5}" y="${o-.5}" width="${w+1}" height="${w+1}" rx="1" fill="#fff"/><image href="${logo}" x="${o}" y="${o}" width="${w}" height="${w}"/>`:''}</svg>`}
+
+const lum=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const risky=c=>{const a=lum(c),b=lum($('bg').value);return a>=b||(b+.05)/(a+.05)<4};
+
+function draw(){
+svg='';content='';
+try{
+const t=$('type').value,v=vals();
+if(mode=='qr'){
+const[,f,make]=QR[t];
+need(f.every((n,i)=>n.endsWith('?')||v[i].trim()),'Fill in the fields to see your code');
+content=make(...v);svg=qrSvg(content)
+}else{
+content=v[0];need(content,'Enter a value to see your barcode');
+const o={bcid:t,text:content,scale:+$('scale').value,padding:+$('pad').value,barcolor:$('fg').value.slice(1),textcolor:$('fg').value.slice(1),includetext:$('text').checked,textxalign:'center'};
+if(!['pdf417','datamatrix','azteccode'].includes(t))o.height=+$('height').value;
+if(!$('clear').checked)o.backgroundcolor=$('bg').value.slice(1);
+svg=bwipjs.toSVG(o)}
+$('preview').innerHTML=svg;
+$('msg').textContent=risky($('fg').value)||(mode=='qr'&&$('grad').checked&&risky($('fg2').value))?'Warning: low or inverted contrast may not scan.':logo&&mode=='qr'?'Test this code: a logo can reduce scan reliability.':$('clear').checked?'Place this on a light surface so it scans.':'Ready. Test it with a scanner before printing.'
+}catch(e){svg='';$('preview').textContent='No preview yet';$('msg').textContent=String(e.message||e).replace(/^.*bwipp\.\w+#?\d*:\s*/,'')}
+['png','svg','share','copy','print','save'].forEach(i=>$(i).disabled=!svg)}
+
+const png=()=>new Promise((res,rej)=>{
+const[, , w,h]=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement.getAttribute('viewBox').split(' ').map(Number);
+const W=+$('size').value,H=Math.round(W*h/w),src=svg.replace('<svg',`<svg width="${W}" height="${H}"`),i=new Image;
+i.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(i,0,0,W,H);c.toBlob(b=>b?res(b):rej(Error('Export failed')))};
+i.onerror=()=>rej(Error('Export failed'));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)});
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msg').textContent='Download started: '+name}
+const say=e=>$('msg').textContent=e.message;
+$('png').onclick=()=>png().then(b=>dl(b,'qrgen-code.png')).catch(say);
+$('svg').onclick=()=>dl(new Blob([svg],{type:'image/svg+xml'}),'qrgen-code.svg');
+$('share').onclick=async()=>{try{const f=new File([await png()],'qrgen-code.png',{type:'image/png'});need(navigator.canShare?.({files:[f]}),'Sharing is not supported here. Download the PNG instead.');await navigator.share({files:[f]});$('msg').textContent='Shared.'}catch(e){if(e.name!='AbortError')say(e)}};
+$('copy').onclick=()=>navigator.clipboard.writeText(content).then(()=>$('msg').textContent='Copied.').catch(()=>$('msg').textContent='Copy is not available in this browser.');
+$('print').onclick=()=>print();
+$('save').onclick=()=>{
+const all=store.get('designs',[]),name=prompt('Name this design',editing?.name||$('type').selectedOptions[0].text);if(!name)return;
+const look={};document.querySelectorAll('details input:not([type=file]),details select').forEach(e=>e.id&&(look[e.id]=e.type=='checkbox'?e.checked:e.value));
+const d={id:editing?.id||Date.now(),name,mode,type:$('type').value,vals:vals(),look},i=all.findIndex(x=>x.id==d.id);
+i<0?all.unshift(d):all[i]=d;
+const ok=store.set('designs',all);if(ok)editing=d;$('msg').textContent=ok?'Saved in this browser (without the logo).':'Could not save. Browser storage is blocked or full.'};
+
+function list(){
+const all=store.get('designs',[]);$('list').innerHTML=all.length?'':'<p>No saved designs yet. Make a code and press Save design.</p>';
+all.forEach(d=>{const row=document.createElement('div');row.className='row';const b=document.createElement('strong');b.textContent=d.name;const o=document.createElement('button');o.textContent='Open';const x=document.createElement('button');x.textContent='Delete';
+o.onclick=()=>{location.hash=d.mode;setTimeout(()=>{editing=d;$('type').value=d.type;for(const k in d.look)$(k)[$(k).type=='checkbox'?'checked':'value']=d.look[k];setType(d.vals)})};
+x.onclick=()=>{store.set('designs',all.filter(y=>y.id!=d.id));list()};row.append(b,o,x);$('list').append(row)})}
+$('wipe').onclick=()=>{if(confirm('Delete all saved designs?')){store.set('designs',[]);list()}};
+
+function route(){
+const h=location.hash.slice(1)||'home',gen=h=='qr'||h=='barcode',view=gen?'make':$(h)?h:'home';
+document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=view);
+document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+stopCam();if(h=='designs')list();
+if(gen){mode=h;editing=null;$('makeTitle').textContent=h=='qr'?'QR generator':'Barcode generator';
+$('type').innerHTML=Object.entries(h=='qr'?QR:BAR).map(([k,v])=>`<option value="${k}">${h=='qr'?v[0]:v}</option>`).join('');
+$('qrOpts').hidden=h!='qr';$('barOpts').hidden=h=='qr';setType()}
+scrollTo(0,0)}
+
+function found(t){$('result').value=t;$('scanMsg').textContent='Code read.'}
+async function read(src,w,h){
+if('BarcodeDetector'in window){try{const r=await new BarcodeDetector().detect(src);if(r[0])return r[0].rawValue}catch{}}
+const k=Math.min(1,1200/w),c=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d');x.drawImage(src,0,0,c.width,c.height);
+return jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data}
+function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').hidden=true}
+$('stop').onclick=()=>{stopCam();$('scanMsg').textContent='Camera stopped.'};
+$('cam').onclick=async()=>{stopCam();try{
+const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+if(location.hash!='#scan')return s.getTracks().forEach(t=>t.stop());
+stream=s;const v=$('video');v.srcObject=s;v.hidden=false;await v.play();$('scanMsg').textContent='Point the camera at a code.';
+(async function loop(){if(stream!=s)return;const t=v.videoWidth&&await read(v,v.videoWidth,v.videoHeight);if(stream!=s)return;if(t){found(t);stopCam()}else setTimeout(loop,250)})()
+}catch{$('scanMsg').textContent='Camera unavailable. Allow access or upload an image.'}};
+$('img').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('result').value='';try{const i=await createImageBitmap(f),t=await read(i,i.width,i.height);t?found(t):$('scanMsg').textContent='No code found. Try a sharper image. Some barcode types need a newer browser.'}catch{$('scanMsg').textContent='That file could not be read as an image.'}};
+
+$('type').onchange=()=>{editing=null;setType()};
+$('make').addEventListener('input',e=>{if(e.target.id!='type'&&e.target.id!='logo')draw()});
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f){logo='';return draw()}if(!f.type.startsWith('image/')||f.size>1e6){e.target.value='';$('msg').textContent='Choose an image under 1 MB.';return}const r=new FileReader;r.onload=()=>{logo=r.result;draw()};r.readAsDataURL(f)};
+$('reset').onclick=()=>{document.querySelectorAll('details input').forEach(e=>{e.value=e.defaultValue;e.checked=e.defaultChecked});$('dot').value='sq';$('ec').value='M';$('size').value='1024';logo='';$('logo').value='';draw()};
+function theme(t){document.documentElement.dataset.theme=t}
+theme(store.get('theme','dark'));
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';theme(t);store.set('theme',t)};
+addEventListener('hashchange',route);route();
+</script>
+<script src="extra.js"></script>
+<style>@media print{header,footer,.row,.msg,#make>.card:first-child{display:none!important}.stage{border:0}}</style>
+</body>
+</html>
